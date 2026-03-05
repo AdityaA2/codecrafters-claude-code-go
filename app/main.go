@@ -68,8 +68,8 @@ func main() {
                         },
                     }),
                     openai.ChatCompletionFunctionTool(openai.FunctionDefinitionParam{
-                    Name: "Write"
-                    Description: openai.String("Write content to a file")
+                    Name: "Write",
+                    Description: openai.String("Write content to a file"),
                     Parameters: openai.FunctionParameters{
                         "type": "object",
                         "properties": map[string]any{
