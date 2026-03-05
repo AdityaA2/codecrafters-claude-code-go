@@ -68,7 +68,7 @@ func main() {
 		panic("No choices in response")
 	}
 
-    msg := resp.Choices[0].Message
+  
 
 // Build initial messages array
 messages := []openai.ChatCompletionMessageParamUnion{
