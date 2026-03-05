@@ -118,7 +118,7 @@ for {
 
     // Final answer: no tool calls
     if len(msg.ToolCalls) == 0 {
-        fmt.Print(msg.Content)
+        fmt.Print(msg.Content.Value)
         return
     }
 
@@ -126,7 +126,7 @@ for {
     // just append a plain assistant message (content often empty here).
     messages = append(messages, openai.ChatCompletionMessageParamUnion{
         OfAssistant: &openai.ChatCompletionAssistantMessageParam{
-            Content: openai.String(msg.Content),
+            Content: msg.Content,
         },
     })
 
