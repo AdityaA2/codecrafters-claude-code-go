@@ -84,8 +84,12 @@ func main() {
                         },
                     },
                         "required": []string{"file_path","content"},
-
-                    }) 
+                    
+   
+    
+                    },
+                }),
+                    
                 },
             },
         )
