@@ -5,7 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
-
+    "encoding/json"
 	"github.com/openai/openai-go/v3"
 	"github.com/openai/openai-go/v3/option"
 )
@@ -68,9 +68,27 @@ func main() {
 		panic("No choices in response")
 	}
 
-	// You can use print statements as follows for debugging, they'll be visible when running tests.
-	fmt.Fprintln(os.Stderr, "Logs from your program will appear here!")
+    msg := resp.Choices[0].Message
 
-	// TODO: Uncomment the line below to pass the first stage
-	fmt.Print(resp.Choices[0].Message.Content)
+    if len(msg.ToolCalls) > 0 {
+        tc := msg.ToolCalls[0]
+        if tc.Function.Name == "Read" {
+            var args struct {
+                FilePath string `json:"file_path"`
+        }
+            if err := json.Unmarshal([]byte(tc.Function.Arguments), &args); err != nil {
+                fmt.Fprintf(os.Stderr, "error parsing tool args: %v\n", err)
+                os.Exit(1)
+        }
+            data, err := os.ReadFile(args.FilePath)
+            if err != nil {
+                fmt.Fprintf(os.Stderr, "error reading file: %v\n", err)
+                os.Exit(1)
+        }
+            os.Stdout.Write(data)
+            return
+    }
+}
+
+    fmt.Print(msg.Content)
 }
