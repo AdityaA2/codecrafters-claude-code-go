@@ -116,18 +116,20 @@ for {
     choice := resp.Choices[0]
     msg := choice.Message
 
-    // Append assistant message to history
-    messages = append(messages, openai.ChatCompletionMessageParamUnion{
-        OfAssistant: &openai.ChatCompletionAssistantMessageParam{
-            ToolCalls: msg.ToolCalls,
-        },
-    })
-
-    // No tool calls → final answer, print and exit
+    // Final answer: no tool calls
     if len(msg.ToolCalls) == 0 {
         fmt.Print(msg.Content)
         return
     }
+
+    // Instead of trying to set ToolCalls on the assistant message,
+    // just append a plain assistant message (content often empty here).
+    messages = append(messages, openai.ChatCompletionMessageParamUnion{
+        OfAssistant: &openai.ChatCompletionAssistantMessageParam{
+            Content: openai.String(msg.Content),
+        },
+    })
+
 
     // Execute each tool call and append results
     for _, tc := range msg.ToolCalls {
