@@ -70,25 +70,96 @@ func main() {
 
     msg := resp.Choices[0].Message
 
-    if len(msg.ToolCalls) > 0 {
-        tc := msg.ToolCalls[0]
+// Build initial messages array
+messages := []openai.ChatCompletionMessageParamUnion{
+    {
+        OfUser: &openai.ChatCompletionUserMessageParam{
+            Content: openai.ChatCompletionUserMessageParamContentUnion{
+                OfString: openai.String(prompt),
+            },
+        },
+    },
+}
+
+// Agent loop
+for {
+    resp, err := client.Chat.Completions.New(context.Background(),
+        openai.ChatCompletionNewParams{
+            Model:    "anthropic/claude-haiku-4.5",
+            Messages: messages,
+            Tools: []openai.ChatCompletionToolUnionParam{
+                openai.ChatCompletionFunctionTool(openai.FunctionDefinitionParam{
+                    Name:        "Read",
+                    Description: openai.String("Read and return the contents of a file"),
+                    Parameters: openai.FunctionParameters{
+                        "type": "object",
+                        "properties": map[string]any{
+                            "file_path": map[string]any{
+                                "type":        "string",
+                                "description": "The path to the file to read",
+                            },
+                        },
+                        "required": []string{"file_path"},
+                    },
+                }),
+            },
+        },
+    )
+    if err != nil {
+        fmt.Fprintf(os.Stderr, "error: %v\n", err)
+        os.Exit(1)
+    }
+    if len(resp.Choices) == 0 {
+        panic("No choices in response")
+    }
+
+    choice := resp.Choices[0]
+    msg := choice.Message
+
+    // Append assistant message to history
+    messages = append(messages, openai.ChatCompletionMessageParamUnion{
+        OfAssistant: &openai.ChatCompletionAssistantMessageParam{
+            ToolCalls: msg.ToolCalls,
+        },
+    })
+
+    // No tool calls → final answer, print and exit
+    if len(msg.ToolCalls) == 0 {
+        fmt.Print(msg.Content)
+        return
+    }
+
+    // Execute each tool call and append results
+    for _, tc := range msg.ToolCalls {
+        var result string
         if tc.Function.Name == "Read" {
             var args struct {
                 FilePath string `json:"file_path"`
-        }
+            }
             if err := json.Unmarshal([]byte(tc.Function.Arguments), &args); err != nil {
-                fmt.Fprintf(os.Stderr, "error parsing tool args: %v\n", err)
-                os.Exit(1)
+                result = fmt.Sprintf("error parsing args: %v", err)
+            } else {
+                data, err := os.ReadFile(args.FilePath)
+                if err != nil {
+                    result = fmt.Sprintf("error reading file: %v", err)
+                } else {
+                    result = string(data)
+                }
+            }
+        } else {
+            result = "unknown tool"
         }
-            data, err := os.ReadFile(args.FilePath)
-            if err != nil {
-                fmt.Fprintf(os.Stderr, "error reading file: %v\n", err)
-                os.Exit(1)
-        }
-            os.Stdout.Write(data)
-            return
+
+        // Append tool result message
+        messages = append(messages, openai.ChatCompletionMessageParamUnion{
+            OfTool: &openai.ChatCompletionToolMessageParam{
+                ToolCallID: tc.ID,
+                Content: openai.ChatCompletionToolMessageParamContentUnion{
+                    OfString: openai.String(result),
+                },
+            },
+        })
     }
 }
 
-    fmt.Print(msg.Content)
 }
