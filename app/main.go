@@ -88,14 +88,7 @@ func main() {
         }
 
         // Append assistant message that contains the tool calls
-        messages = append(messages, openai.ChatCompletionMessageParamUnion{
-            OfAssistant: &openai.ChatCompletionAssistantMessageParam{
-                ToolCalls: msg.ToolCalls,
-                Content: openai.ChatCompletionAssistantMessageParamContentUnion{
-                    OfString: openai.String(msg.Content),
-                },
-            },
-        })
+        messages = append(messages, choice.Message.ToParam())
 
         // Execute each tool call and append tool_result messages
         for _, tc := range msg.ToolCalls {
