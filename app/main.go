@@ -127,7 +127,7 @@ for {
     messages = append(messages, openai.ChatCompletionMessageParamUnion{
         OfAssistant: &openai.ChatCompletionAssistantMessageParam{
             Content: openai.ChatCompletionAssistantMessageParamContentUnion{
-                ofString:openai.String(msg.Content),
+                OfString:openai.String(msg.Content),
             },
         },
     })
