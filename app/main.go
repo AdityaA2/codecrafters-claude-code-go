@@ -122,17 +122,8 @@ for {
         return
     }
 
-    // Instead of trying to set ToolCalls on the assistant message,
-    // just append a plain assistant message (content often empty here).
- // Append assistant message that includes the tool calls
-    messages = append(messages, openai.ChatCompletionMessageParamUnion{
-        OfAssistant: &openai.ChatCompletionAssistantMessageParam{
-            ToolCalls: msg.ToolCalls,
-        Content: openai.ChatCompletionAssistantMessageParamContentUnion{
-            OfString: openai.String(msg.Content),
-        },
-    },
-})
+   // Append assistant message that includes the tool calls
+    messages = append(messages, openai.ToolMessage(result,toolCall.ID))
 
 
 
