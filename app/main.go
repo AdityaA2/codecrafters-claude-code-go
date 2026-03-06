@@ -180,10 +180,7 @@ func main() {
                         result = string(output)
                     }
                 }
-            }
-
-
-            else {
+            } else {
                 result = "unknown tool"
             }
 
