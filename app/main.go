@@ -93,7 +93,7 @@ func main() {
                 openai.ChatCompletionFunctionTool(openai.FunctionDefinitionParam{
                     Name: "Bash",
                     Description: openai.String("Execute a shell command"),
-                    Parameters: openai.Functionparameters{
+                    Parameters: openai.FunctionParameters{
                         "type": "object",
                         "properties": map[string]any{
                             "command": map[string]any{
@@ -169,7 +169,7 @@ func main() {
                 var args struct{
                     Command string `json:"command"`
                 }
-                if err:= jsonUnmarshal([]byte(tc.Function.Arguments), &args); err!= nil{
+                if err:= json.Unmarshal([]byte(tc.Function.Arguments), &args); err!= nil{
                     result = fmt.Sprintf("error parsing args: %v",err)
                 } else{
                     cmd:=exec.Command("sh","-c",args.Command)
