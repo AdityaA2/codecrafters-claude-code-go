@@ -101,7 +101,7 @@ func main() {
                                 "description": "The command to execute",
                             },
                         },
-                        "required": []string{'command'},
+                        "required": []string{"command"},
                     },
                 }),
                     
