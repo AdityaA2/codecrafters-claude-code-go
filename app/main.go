@@ -135,7 +135,7 @@ func main() {
 
                 var args struct{
                     FilePath string 'json:"file_path"'
-                    Content string 'json:content'
+                    Content string 'json:"content"'
                 }
                 if err:= json.Unmarshal([]byte(tc.FunctionArguments)&args); err!=nil{
                     result = fmt.Sprintf("error parsing args: %v", err)
