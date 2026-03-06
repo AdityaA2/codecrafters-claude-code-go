@@ -137,7 +137,7 @@ func main() {
                     FilePath string `json:"file_path"`
                     Content string `json:"content"`
                 }
-                if err:= json.Unmarshal([]byte(tc.FunctionArguments),&args); err!=nil{
+                if err:= json.Unmarshal([]byte(tc.Function.Arguments),&args); err!=nil{
                     result = fmt.Sprintf("error parsing args: %v", err)
                 } else{
                     dir := filepath.Dir(args.FilePath)
