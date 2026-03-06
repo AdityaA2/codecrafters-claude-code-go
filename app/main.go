@@ -134,26 +134,23 @@ func main() {
             } else if tc.Function.Name == "Write"{
 
                 var args struct{
-                    FilePath string 'json:"file_path"'
-                    Content string 'json:"content"'
+                    FilePath string `json:"file_path"`
+                    Content string `json:"content"`
                 }
-                if err:= json.Unmarshal([]byte(tc.FunctionArguments)&args); err!=nil{
+                if err:= json.Unmarshal([]byte(tc.FunctionArguments),&args); err!=nil{
                     result = fmt.Sprintf("error parsing args: %v", err)
                 } else{
                     dir := filepath.Dir(args.FilePath)
                     if err:= os.MkdirAll(dir,0755); err!= nil{
                         result = fmt.Sprintf("error creating directories: %v", err)
-                    } else if err:= os.WriteFile(args.FilePath, []byte(args.content),0644); err!= nil{
+                    } else if err:= os.WriteFile(args.FilePath, []byte(args.Content),0644); err!= nil{
                         result = fmt.Sprintf("error writing file: %v", err)
                     } else{
                         result = fmt.Sprintf("Successfully wrote to %s", args.FilePath)
                     }
                     
                 }
-            }
-
-
-            else {
+            } else {
                 result = "unknown tool"
             }
 
